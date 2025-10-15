@@ -5,6 +5,7 @@ let dropMaker; // Will store our timer that creates drops regularly
 let timerInterval; // Will store our timer for the countdown
 let score = 0; // Player's score
 let timeLeft = 30; // Game time in seconds
+let hardMode = false; // Track if hard mode is enabled
 
 const winMessages = [
   "Amazing! You’re a water drop master!",
@@ -21,10 +22,22 @@ const loseMessages = [
   "So close! Try for 20 points!"
 ];
 
+// Milestone messages and their score thresholds
+const milestones = [
+  { score: 5, message: "Nice start! Keep going!" },
+  { score: 10, message: "Halfway there!" },
+  { score: 15, message: "So close to the top!" }
+];
+
+let milestonesReached = []; // Track which milestones have been shown
 
 // Wait for button click to start the game
 document.getElementById("start-btn").addEventListener("click", startGame);
 document.getElementById("reset-btn").addEventListener("click", resetGame);
+document.getElementById("hardmode").addEventListener("click", function() {
+  hardMode = !hardMode;
+  this.classList.toggle("active", hardMode);
+});
 
 function resetGame() {
   // Stop any running intervals
@@ -40,6 +53,8 @@ function resetGame() {
   document.querySelectorAll('.water-drop').forEach(drop => drop.remove());
   // Hide end message
   document.getElementById('message').style.display = 'none';
+  document.getElementById('hardmode').disabled = false;
+  milestonesReached = [];
 }
 
 function startGame() {
@@ -56,6 +71,7 @@ function startGame() {
 
   // Hide end message
   document.getElementById('message').style.display = 'none';
+  document.getElementById('hardmode').disabled = true;
 
   // Create new drops every second (1000 milliseconds)
   dropMaker = setInterval(createDrop, 1000);
@@ -120,12 +136,28 @@ function createDrop() {
   // Add click event: good drop increases score, bad drop decreases score
   drop.addEventListener("click", () => {
     if (isBadDrop) {
-      score = Math.max(0, score - 1);
+      score = Math.max(0, score - (hardMode ? 0.5 : 1));
       drop.classList.add('hit-bad');
     } else {
-      score += 1;
+      score += (hardMode ? 0.5 : 1);
     }
-    document.getElementById("score").textContent = score;
+    // Show score as integer if normal, as .5 if hard
+    document.getElementById("score").textContent =
+      (score % 1 === 0) ? score : score.toFixed(1);
+
+    // --- Milestone logic ---
+    milestones.forEach(milestone => {
+      // Only trigger for integer scores (not .5 in hard mode)
+      if (
+        score >= milestone.score &&
+        !milestonesReached.includes(milestone.score) &&
+        score % 1 === 0
+      ) {
+        showMilestone(milestone.message);
+        milestonesReached.push(milestone.score);
+      }
+    });
+
     setTimeout(() => drop.remove(), isBadDrop ? 120 : 0);
     if (!isBadDrop) drop.remove();
   });
@@ -134,4 +166,33 @@ function createDrop() {
   drop.addEventListener("animationend", () => {
     drop.remove(); // Clean up drops that weren't caught
   });
+}
+
+// Show milestone message briefly above the game
+function showMilestone(msg) {
+  let milestoneDiv = document.getElementById('milestone-message');
+  if (!milestoneDiv) {
+    milestoneDiv = document.createElement('div');
+    milestoneDiv.id = 'milestone-message';
+    milestoneDiv.style.position = 'fixed';
+    milestoneDiv.style.top = '32px';
+    milestoneDiv.style.left = '50%';
+    milestoneDiv.style.transform = 'translateX(-50%)';
+    milestoneDiv.style.background = '#FFC907';
+    milestoneDiv.style.color = '#2E9DF7';
+    milestoneDiv.style.fontSize = '2rem';
+    milestoneDiv.style.fontWeight = 'bold';
+    milestoneDiv.style.padding = '12px 32px';
+    milestoneDiv.style.borderRadius = '12px';
+    milestoneDiv.style.boxShadow = '0 4px 24px 0 rgba(46,157,247,0.10)';
+    milestoneDiv.style.zIndex = '1000';
+    milestoneDiv.style.opacity = '0';
+    milestoneDiv.style.transition = 'opacity 0.3s';
+    document.body.appendChild(milestoneDiv);
+  }
+  milestoneDiv.textContent = msg;
+  milestoneDiv.style.opacity = '1';
+  setTimeout(() => {
+    milestoneDiv.style.opacity = '0';
+  }, 1600);
 }

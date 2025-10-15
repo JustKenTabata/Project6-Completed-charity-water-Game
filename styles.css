@@ -56,12 +56,12 @@ Fonts:
 
 body {
     display: flex;
-    justify-content: center;
-    align-items: center;
+    flex-direction: column; /* Stack children vertically */
     min-height: 100vh;
     background: linear-gradient(135deg, #FFC907 0%, #2E9DF7 100%);
     font-family: 'Avenir', 'Proxima Nova', Arial, sans-serif;
 }
+
 .cw-logo {
     width: 260px;
     max-width: 80vw;
@@ -71,6 +71,7 @@ body {
 }
 
 .game-wrapper {
+    flex: 1 0 auto; /* Allow game-wrapper to grow and fill space */
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -81,6 +82,7 @@ body {
     padding: 32px 16px 24px 16px;
     max-width: 900px;
     width: 100%;
+    margin: 32px auto 0 auto; /* Center horizontally, add top margin */
 }
 
 .score-panel {
@@ -233,4 +235,83 @@ body {
         font-size: 18px;
         padding: 6px;
     }
+}
+
+#hardmode {
+    padding: 8px 16px;
+    background-color: #fff;
+    color: #F5402C;
+    border: 2px solid #F5402C;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    margin-left: 10px;
+    transition: background 0.2s, color 0.2s, border 0.2s;
+    box-shadow: 0 1px 2px rgba(245,64,44,0.10);
+}
+
+#hardmode.active,
+#hardmode:active,
+#hardmode:focus {
+    background-color: #F5402C;
+    color: #fff;
+    border-color: #FFC907;
+    outline: none;
+}
+
+#hardmode:hover {
+    background-color: #F5402C;
+    color: #fff;
+    border-color: #FFC907;
+}
+
+footer {
+    flex-shrink: 0;
+    margin-top: 0;
+    text-align: center;
+    font-size: 1.35em;         /* Bigger font size */
+    background: #fff;
+    color: #131313;
+    padding: 28px 0 18px 0;
+    border-radius: 0 0 16px 16px;
+    box-shadow: 0 -2px 12px 0 rgba(46,157,247,0.08);
+    width: 100%;
+    position: relative;
+    bottom: 0;
+    border-top: 2px solid #131313;
+    font-weight: 800;          /* Make all footer text bold */
+    letter-spacing: 1px;       /* More spacing for striking look */
+    text-shadow: 0 2px 8px rgba(46,157,247,0.08);
+}
+
+footer hr {
+    margin: 24px auto 16px auto;
+    width: 80%;
+    border: none;
+    border-top: 2px solid #131313;
+    background: #131313;
+}
+
+footer p {
+    margin: 0;
+    color: #131313;
+    font-weight: 800;          /* Extra bold for emphasis */
+    letter-spacing: 1px;
+    text-transform: uppercase; /* Make text uppercase for more impact */
+}
+
+footer a {
+    color: #131313;
+    font-weight: 900;          /* Even bolder for links */
+    text-decoration: none;
+    transition: color 0.2s, text-decoration 0.2s;
+    text-shadow: 0 1px 4px #FFC90744;
+    font-size: 1.08em;
+}
+
+footer a:hover {
+    color: #F5402C;
+    text-decoration: underline;
+    text-shadow: 0 2px 8px #F5402C22;
 }
